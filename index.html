@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>30-Day Island</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏝️</text></svg>">
+</head>
+<body>
+
+<div id="game-root">
+  <canvas id="game-canvas"></canvas>
+
+  <!-- ============================ in-game HUD ============================ -->
+  <div id="hud" class="hidden">
+    <div class="hud-corner hud-tl">
+      <div class="stat" data-stat="hp">
+        <span class="stat-icon">❤️</span>
+        <div class="stat-bar"><div class="stat-fill" style="--c:#e0524a"></div></div>
+        <span class="stat-val">100</span>
+      </div>
+      <div class="stat" data-stat="hunger">
+        <span class="stat-icon">🍗</span>
+        <div class="stat-bar"><div class="stat-fill" style="--c:#d9954a"></div></div>
+        <span class="stat-val">100</span>
+      </div>
+      <div class="stat" data-stat="thirst">
+        <span class="stat-icon">💧</span>
+        <div class="stat-bar"><div class="stat-fill" style="--c:#4aa8d8"></div></div>
+        <span class="stat-val">100</span>
+      </div>
+      <div class="stat" data-stat="stamina">
+        <span class="stat-icon">⚡</span>
+        <div class="stat-bar"><div class="stat-fill" style="--c:#e7c05a"></div></div>
+        <span class="stat-val">100</span>
+      </div>
+      <div id="effects" class="effects"></div>
+    </div>
+
+    <div class="hud-corner hud-tr">
+      <div id="day-counter" class="day-counter">DAY 1 <span class="dim">/ 30</span></div>
+      <div id="clock" class="clock">07:00</div>
+      <div id="weather" class="weather"><span class="w-glyph">☀️</span> <span class="w-label">Sunny</span></div>
+      <div id="location-tag" class="location-tag"></div>
+    </div>
+
+    <div id="hotbar" class="hotbar"></div>
+
+    <div id="prompt" class="prompt hidden"></div>
+
+    <div id="craft-progress" class="craft-progress hidden">
+      <div class="cp-label">Crafting</div>
+      <div class="cp-bar"><div class="cp-fill"></div></div>
+      <div class="cp-hint">ESC to cancel</div>
+    </div>
+
+    <div class="hud-corner hud-bottom">
+      <div class="keyhints">
+        <span><b>WASD</b> Move</span>
+        <span><b>Shift</b> Sprint</span>
+        <span><b>E</b> Interact</span>
+        <span><b>I</b> Inventory</span>
+        <span><b>C</b> Craft</span>
+        <span><b>M</b> Map</span>
+        <span><b>J</b> Journal</span>
+        <span><b>Esc</b> Pause</span>
+      </div>
+    </div>
+
+    <button id="mute-btn" class="icon-btn" title="Mute (N)">🔊</button>
+  </div>
+
+  <!-- ============================ overlays ============================ -->
+  <div id="toasts" class="toasts"></div>
+  <div id="objective" class="objective hidden"></div>
+
+  <div id="panel" class="panel-overlay hidden">
+    <div class="panel-box">
+      <div class="panel-head">
+        <h2 id="panel-title">Inventory</h2>
+        <button id="panel-close" class="close-btn" aria-label="Close">✕</button>
+      </div>
+      <div id="panel-body" class="panel-body"></div>
+    </div>
+  </div>
+
+  <div id="dialog" class="dialog-overlay hidden">
+    <div class="dialog-box">
+      <div id="dialog-kicker" class="dialog-kicker"></div>
+      <h3 id="dialog-title">A Note</h3>
+      <div id="dialog-body" class="dialog-body"></div>
+      <div id="dialog-actions" class="dialog-actions"></div>
+    </div>
+  </div>
+
+  <!-- ============================ title screen ============================ -->
+  <div id="title" class="title-screen">
+    <canvas id="title-canvas"></canvas>
+    <div class="title-content">
+      <h1 class="game-title"><span>30-DAY</span><em>ISLAND</em></h1>
+      <p class="tagline">Survive. &nbsp;Explore. &nbsp;Escape.</p>
+      <div class="title-menu">
+        <button class="menu-btn primary" data-act="new">NEW GAME</button>
+        <button class="menu-btn" data-act="continue" id="btn-continue">CONTINUE</button>
+        <button class="menu-btn" data-act="how">HOW TO PLAY</button>
+      </div>
+      <div class="title-foot">A castaway survival game · plays entirely in your browser</div>
+    </div>
+
+    <div id="setup" class="setup hidden">
+      <h2>Before you wash ashore</h2>
+      <div class="setup-group">
+        <label>Day Length</label>
+        <div class="choices" data-group="dayLength">
+          <button data-val="short"><b>Short</b><i>90s per day · ~45 min run</i></button>
+          <button data-val="normal" class="sel"><b>Normal</b><i>150s per day · ~75 min run</i></button>
+          <button data-val="long"><b>Long</b><i>240s per day · ~2 hr run</i></button>
+        </div>
+      </div>
+      <div class="setup-group">
+        <label>Difficulty</label>
+        <div class="choices" data-group="difficulty">
+          <button data-val="relaxed"><b>Relaxed</b><i>Forgiving needs. Explore at your own pace.</i></button>
+          <button data-val="survivor" class="sel"><b>Survivor</b><i>The intended balance. Tight, but fair.</i></button>
+          <button data-val="castaway"><b>Castaway</b><i>The island wants the days back.</i></button>
+        </div>
+      </div>
+      <div class="setup-actions">
+        <button class="menu-btn" data-act="setup-back">BACK</button>
+        <button class="menu-btn primary" data-act="setup-start">WASH ASHORE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================ ending screen ============================ -->
+  <div id="ending" class="ending-screen hidden">
+    <div class="ending-inner">
+      <div id="ending-kicker" class="ending-kicker">ENDING</div>
+      <h1 id="ending-title">THE OPEN WATER</h1>
+      <div id="ending-body" class="ending-body"></div>
+      <div id="ending-stats" class="ending-stats"></div>
+      <div class="ending-actions">
+        <button class="menu-btn primary" data-act="again">PLAY AGAIN</button>
+        <button class="menu-btn" data-act="title">TITLE SCREEN</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="fade" class="fade"></div>
+</div>
+
+<script src="js/core.js"></script>
+<script src="js/items.js"></script>
+<script src="js/world.js"></script>
+<script src="js/survival.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/crafting.js"></script>
+<script src="js/camp.js"></script>
+<script src="js/story.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/render.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/save.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
